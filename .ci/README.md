@@ -41,12 +41,15 @@ failure.
 
 ## Jenkins prerequisites
 
-The agent needs Bash, Git, Node.js/npm, Codex CLI, GitHub CLI, and the Jenkins
-Credentials Binding plugin. Configure these secret-text credentials:
+The agent needs Bash, Git, Node.js/npm, Codex CLI, and GitHub CLI. For this
+local-only POC, authenticate the Codex CLI as the operating-system user that
+runs Jenkins:
 
-- `openai-codex-api-key`: used only for the `codex exec` process. Codex child
-  commands are configured to filter environment variables whose names contain
-  `KEY`, `SECRET`, or `TOKEN`.
+- Run `codex login --device-auth` as the `jenkins` user and keep
+  `/var/jenkins_home` on a persistent, access-controlled volume. This reuses
+  ChatGPT-managed Codex access and is appropriate only for this trusted local
+  runner. Never expose the resulting `auth.json`, archive it, or run untrusted
+  pull-request code with this session.
 - `github-playwright-healer-token`: only exposed after all guardrails and six
   total post-repair green runs. Codex never receives it.
 

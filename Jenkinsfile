@@ -19,7 +19,6 @@ pipeline {
         TARGET_TEST = 'Home loads properly'
         TARGET_FILE = 'tests/smoke-test.spec.ts'
         BASE_BRANCH = 'main'
-        CODEX_CREDENTIALS_ID = 'openai-codex-api-key'
         GITHUB_CREDENTIALS_ID = 'github-playwright-healer-token'
     }
 
@@ -135,34 +134,29 @@ pipeline {
                 expression { return env.SHOULD_HEAL == 'true' }
             }
             steps {
-                withCredentials([
-                    string(
-                        credentialsId: env.CODEX_CREDENTIALS_ID,
-                        variable: 'CODEX_API_KEY'
-                    )
-                ]) {
-                    sh '''#!/usr/bin/env bash
-                        set -euo pipefail
+                sh '''#!/usr/bin/env bash
+                    set -euo pipefail
 
-                        {
-                            cat "$WORKSPACE/.ci/heal-prompt.txt"
-                            printf '\n\nBaseline failure captured by Jenkins:\n\n'
-                            cat "$HEAL_ARTIFACT_DIR/baseline-1.log"
-                            printf '\n\nConfirmation rerun captured by Jenkins:\n\n'
-                            cat "$HEAL_ARTIFACT_DIR/baseline-2.log"
-                        } | CODEX_API_KEY="$CODEX_API_KEY" codex --ask-for-approval never exec \
-                            --cd "$HEAL_DIR" \
-                            --ephemeral \
-                            --sandbox workspace-write \
-                            -c 'sandbox_workspace_write.network_access=true' \
-                            -c 'shell_environment_policy.ignore_default_excludes=false' \
-                            --color never \
-                            --json \
-                            --output-schema "$WORKSPACE/.ci/heal-result.schema.json" \
-                            --output-last-message "$HEAL_ARTIFACT_DIR/heal-result.json" \
-                            - > "$HEAL_ARTIFACT_DIR/codex-events.jsonl"
-                    '''
-                }
+                    codex login status
+
+                    {
+                        cat "$WORKSPACE/.ci/heal-prompt.txt"
+                        printf '\n\nBaseline failure captured by Jenkins:\n\n'
+                        cat "$HEAL_ARTIFACT_DIR/baseline-1.log"
+                        printf '\n\nConfirmation rerun captured by Jenkins:\n\n'
+                        cat "$HEAL_ARTIFACT_DIR/baseline-2.log"
+                    } | codex --ask-for-approval never exec \
+                        --cd "$HEAL_DIR" \
+                        --ephemeral \
+                        --sandbox workspace-write \
+                        -c 'sandbox_workspace_write.network_access=true' \
+                        -c 'shell_environment_policy.ignore_default_excludes=false' \
+                        --color never \
+                        --json \
+                        --output-schema "$WORKSPACE/.ci/heal-result.schema.json" \
+                        --output-last-message "$HEAL_ARTIFACT_DIR/heal-result.json" \
+                        - > "$HEAL_ARTIFACT_DIR/codex-events.jsonl"
+                '''
             }
         }
 
