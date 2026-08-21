@@ -24,7 +24,7 @@ test.describe("Home Shop Basic Functionality testing", () =>{
     test("Home loads properly", async({page})=>{
 
         //Check if home title is loaded
-        expect(await page.title()).toBe("Beanywood Caf");
+        expect(await page.title()).toBe("Beanywood Café");
 
         //Check if home logo is visible
         await expect(page.locator(".header__logo-image")).toBeVisible();
