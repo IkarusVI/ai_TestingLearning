@@ -3,12 +3,34 @@ import {test, expect} from '@playwright/test';
 
 test.describe("Home Shop Basic Functionality testing", () =>{
     
-
     test.beforeEach("Setup home", async({page})=>{
+       
+        const closeDialogX = page.getByRole('button', { name: 'Close dialog' })
+
+        await page.addLocatorHandler(closeDialogX,
+            async (locator) =>{
+               
+                locator.click();
+                console.log("Cerrando pop up")
+                
+            }
+
+        );
+
         await page.goto("https://beanywoodcafe.com/");
+        
     })
 
+    test("Home loads properly", async({page})=>{
 
+        //Check if home title is loaded
+        expect(await page.title()).toBe("Beanywood Caf");
+
+        //Check if home logo is visible
+        await expect(page.locator(".header__logo-image")).toBeVisible();
+
+    })
+    
     test("search bar works", async({page})=>{
         
         console.log("Intentando abrir barra de búsqueda");
@@ -42,15 +64,6 @@ test.describe("Home Shop Basic Functionality testing", () =>{
 
     })   
      
-    test("Home loads properly", async({page})=>{
-
-        //Check if home title is loaded
-        expect(await page.title()).toBe("Beanywood Café");
-
-        //Check if home logo is visible
-        await expect(page.locator(".header__logo-image")).toBeVisible();
-
-    })
 
     test("Cookie banner shows for the first time", async({page})=>{
         await expect(page.locator("[aria-label='Cookie bar']")).toBeVisible();
@@ -92,10 +105,7 @@ test.describe("Home Shop Basic Functionality testing", () =>{
 
         await page.goto("https://beanywoodcafe.com/89438dsfsd234df");
         await expect(page.getByRole("heading", {level:1})).toHaveText("Página no encontrada");
-
     })
 
-    
 
 })
-
