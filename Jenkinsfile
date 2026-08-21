@@ -48,7 +48,7 @@ pipeline {
                 sh '''#!/usr/bin/env bash
                     set -euo pipefail
                     npm ci
-                    npx playwright install --with-deps chromium
+                    npx playwright install chromium
                     command -v codex
                 '''
             }
