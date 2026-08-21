@@ -1,0 +1,64 @@
+Delegate the repair to exactly one project-scoped custom subagent using
+`agent_type="playwright_test_healer"` and `fork_turns="none"`. Include all the
+requirements below in its task because it receives no parent history. Wait for
+that subagent to finish. The parent agent must orchestrate and report only; it
+must not edit files itself.
+
+Target test:
+
+- File: tests/smoke-test.spec.ts
+- Title: Home loads properly
+- Project: chromium
+
+Goal:
+
+Investigate why this Playwright test fails against the current application.
+Determine whether the failure is stale test automation or a real application
+defect. Modify the test only when browser evidence directly shows that the
+application is behaving correctly and the test expectation or implementation
+is stale.
+
+Required workflow for the healer:
+
+1. Locate only the target test.
+2. Reproduce only the target test with one worker and no retries.
+3. Inspect the live page, failure details, and browser state.
+4. State the root cause before editing.
+5. If this is stale automation, make the smallest possible repair.
+6. Rerun only the target test with one worker and no retries until it has passed
+   three consecutive times.
+7. Stop after those three green executions. Jenkins performs three additional,
+   independent validations.
+
+Allowed modifications:
+
+- Existing files under tests/**
+- Existing files under pages/**
+- Existing files under fixtures/**
+- Existing files under locators/**
+
+Forbidden actions:
+
+- Do not modify application source.
+- Do not modify package.json or package-lock.json.
+- Do not modify playwright.config.*.
+- Do not modify Jenkinsfile.
+- Do not modify .ci/** or .codex/**.
+- Do not install or update dependencies.
+- Do not create, delete, or rename files or tests.
+- Do not use test.skip(), test.fixme(), test.only(), test.describe.skip(), or
+  test.describe.only().
+- Do not remove or weaken assertions merely to make the test pass.
+- Do not suppress failures or increase a timeout as the only fix.
+- Do not run broad test suites.
+- Do not stage changes, commit, create branches, push, create a pull request, or
+  merge.
+
+If the application appears broken, the evidence is inconclusive, or the safe
+repair is uncertain, do not change any file and stop. Leave any valid repair
+uncommitted in this temporary worktree.
+
+The final response must match the supplied JSON schema. Report every changed
+file, the exact verification command, and the number of consecutive passing
+runs. Jenkins will distrust this report and validate the diff and test
+independently.

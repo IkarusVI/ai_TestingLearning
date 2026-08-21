@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "healed",
+        "no_change_application_defect",
+        "no_change_uncertain",
+        "failed"
+      ]
+    },
+    "target_test": {
+      "type": "string"
+    },
+    "root_cause": {
+      "type": "string"
+    },
+    "changed_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "consecutive_passes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "command",
+        "passed",
+        "consecutive_passes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "status",
+    "target_test",
+    "root_cause",
+    "changed_files",
+    "verification"
+  ],
+  "additionalProperties": false
+}
